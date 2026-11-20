@@ -1,0 +1,86 @@
+﻿id;patient;report;prediction
+S-7MCEBKGMDR;P-NC3KXCQ2U3;"MRT Schädel nativ und mit KM vom 03.2025
+
+Klinische Angaben / Fragestellung:
+Herr [NAME], 67 J., seit 3 Tagen progrediente Wortfindungsstörungen und Schwäche des rechten Arms. Laut Ehefrau Monika [NAME] Symptombeginn am [TT].03. abends. Z. n. Mediainfarkt links 2019 ([EINRICHTUNG]). Zuweisung durch Stationsarzt [NAME], Station N2 ([TEL]). Frische Ischämie? Raumforderung?
+
+Voruntersuchung: MRT Schädel vom 11.2023 ([EINRICHTUNG]), CD liegt vor. PAT.-ID [ID].
+
+Technik:
+3 T. Sagittale T1 3D MPRAGE, axiale T2 TSE, FLAIR, DWI (b0/b1000) mit ADC-Map, SWI. Nach i.v. Gabe von 7 ml Gadobutrol T1 3D MPRAGE KM.
+
+Befund:
+Im Versorgungsgebiet der linken A. cerebri media frontoparietal kortikal und subkortikal Diffusionsrestriktion mit korrespondierend erniedrigtem ADC, Ausdehnung ca. 3,1 x 1,8 cm, in der FLAIR diskret hyperintens, vereinbar mit einem subakuten Infarkt. Keine Einblutung in der SWI. Kein raumfordernder Effekt, keine Mittellinienverlagerung.
+Links temporoparietal glioseähnliche Defektzone mit Ex-vacuo-Erweiterung des Hinterhorns, vereinbar mit dem bekannten alten Infarkt, im Vergleich zur Voruntersuchung vom 11.2023 unverändert.
+Periventrikulär und im Marklager beidseits konfluierende T2/FLAIR-Hyperintensitäten im Sinne einer mikroangiopathischen Leukenzephalopathie (Fazekas 2).
+Nach KM-Gabe kein pathologisches Enhancement, kein Anhalt für eine Raumforderung.
+Innere und äußere Liquorräume altersentsprechend weit. Flow-voids der großen intrakraniellen Gefäße erhalten. Mitabgebildete NNH und Mastoidzellen frei belüftet.
+
+Beurteilung:
+1. Subakuter Infarkt im Mediastromgebiet links frontoparietal, ohne hämorrhagische Transformation.
+2. Bekannter alter Infarkt links temporoparietal, unverändert.
+3. Mikroangiopathische Leukenzephalopathie Fazekas 2.
+4. Kein Anhalt für eine intrakranielle Raumforderung.
+
+Befund telefonisch an Herrn [NAME] am [TT].03. um 11:20 Uhr mitgeteilt.
+
+[ARZT] / [ARZT]";"{
+  ""kategorie"": ""Spinale degenerative Erkrankungen"",
+  ""hauptdiagnose"": ""Ossifikation des hinteren Längsbandes (OPLL)"",
+  ""zuweisung"": ""Wirbelsäulenchirurgie (Neurochirurgie oder Orthopädie)"",
+  ""triage"": ""4 Kein Handlungsbedarf""
+}"
+S-KPSVZ2YK7R;P-B2SEE2CWGI;placeholder_text 1;"{
+  ""kategorie"": ""Neoplasien"",
+  ""hauptdiagnose"": ""Dysembryoplastischer neuroepithelialer Tumor (DNET) / Multinodulärer vakuolisierender neuronaler Tumor (MVNT)"",
+  ""zuweisung"": ""Neurochirurgie"",
+  ""triage"": ""3 Routine""
+}"
+S-3ILOCIJPNY;P-4Q2IOWCIIB;placeholder_text 2;"{
+  ""kategorie"": ""Degenerative Erkrankungen und Demenzen"",
+  ""hauptdiagnose"": ""Kortikobasale Degeneration"",
+  ""zuweisung"": ""Kognitive Neurologie"",
+  ""triage"": ""4 Kein Handlungsbedarf""
+}"
+S-UCW635LC3Z;P-VCHCDMKRKO;placeholder_text 3;"{
+  ""kategorie"": ""Spinale vaskuläre Erkrankungen"",
+  ""hauptdiagnose"": ""Rückenmarkinfarkt"",
+  ""zuweisung"": ""Neurologie"",
+  ""triage"": ""1 Kritisch""
+}"
+S-FELRTY4F6Z;P-CIWHJW2VML;placeholder_text 4;"{
+  ""kategorie"": ""Infektionen"",
+  ""hauptdiagnose"": ""Herpes-simplex-Enzephalitis"",
+  ""zuweisung"": ""Infektiologie"",
+  ""triage"": ""1 Kritisch""
+}"
+S-U6ZH44SSUZ;P-BFPTRBFUMK;placeholder_text 5;"{
+  ""kategorie"": ""Spinale Infektionen"",
+  ""hauptdiagnose"": ""Spinale Tuberkulose (Pott-Krankheit)"",
+  ""zuweisung"": ""Wirbelsäulenchirurgie (Neurochirurgie oder Orthopädie)"",
+  ""triage"": ""1 Kritisch""
+}"
+S-WFHHC5BGS5;P-SLPPVB2JXG;placeholder_text 6;"{
+  ""kategorie"": ""Demyelinisierende und entzündliche Erkrankungen"",
+  ""hauptdiagnose"": ""Autoimmunenzephalitis"",
+  ""zuweisung"": ""Neuroimmunologie"",
+  ""triage"": ""1 Kritisch""
+}"
+S-TVZSW6SKGK;P-S4KHO7WF4Q;placeholder_text 7;"{
+  ""kategorie"": ""Vaskuläre Erkrankungen"",
+  ""hauptdiagnose"": ""Zerebrale Venenthrombose / venöser Infarkt"",
+  ""zuweisung"": ""Keine Zuweisung"",
+  ""triage"": ""4 Kein Handlungsbedarf""
+}"
+S-52OMTMGRS4;P-NK4F7JE4TG;placeholder_text 8;"{
+  ""kategorie"": ""Degenerative Erkrankungen und Demenzen"",
+  ""hauptdiagnose"": ""Gemischte Demenz (Alzheimer + vaskulär)"",
+  ""zuweisung"": ""Kognitive Neurologie"",
+  ""triage"": ""4 Kein Handlungsbedarf""
+}"
+S-VWCSP2LAPQ;P-Y6B5PT5YYC;placeholder_text 9;"{
+  ""kategorie"": ""Infektionen"",
+  ""hauptdiagnose"": ""Rhombenzephalitis durch Listerien"",
+  ""zuweisung"": ""Infektiologie"",
+  ""triage"": ""1 Kritisch""
+}"
