@@ -25,16 +25,26 @@ if "report" not in st.session_state:
         # Options may carry a suffix such as "4 Kein Handlungsbedarf (–)", so match by prefix.
         st.session_state[key] = next((choice for choice in choices if choice.startswith(value)), None)
     st.session_state.report = record["report"]
+    st.session_state.save_name = f"{record['id']}_{record['patient']}.json"
     st.rerun()
 
 with st.container(horizontal=True):
     with st.container(height=600):
         st.text(st.session_state.report)
     with st.container(width=300):
+        selection = {}
         for name, values in options.items():
             if isinstance(values, dict):
                 category = st.selectbox(name, list(values), index=None, key=name)
+                selection[name] = category
                 if category is not None and values[category] is not None:
-                    st.selectbox("Hauptdiagnose", values[category], index=None, key=f"{name}_{category}")
+                    selection["Hauptdiagnose"] = st.selectbox(
+                        "Hauptdiagnose", values[category], index=None, key=f"{name}_{category}"
+                    )
             else:
-                st.selectbox(name, values, index=None, key=name)
+                selection[name] = st.selectbox(name, values, index=None, key=name)
+
+# Every widget change reruns the script, so the selection is saved on each change.
+results = Path(__file__).parent.parent / "results"
+results.mkdir(exist_ok=True)
+(results / st.session_state.save_name).write_text(json.dumps(selection, ensure_ascii=False, indent=2), encoding="utf-8")
