@@ -21,7 +21,17 @@ def test_upload_loads_first_record():
     assert at.selectbox(key="Zuweisung").value == "Wirbelsäulenchirurgie (Neurochirurgie oder Orthopädie)"
     assert at.selectbox(key="Triage").value == "4 Kein Handlungsbedarf (–)"
 
-def test_selection_is_saved_automatically():
+def test_initial_selection_is_saved_without_user_input():
+    at = uploaded_app()
+    assert not at.exception
+    assert json.loads(RESULT.read_text(encoding="utf-8")) == {
+        "Zuweisung": "Wirbelsäulenchirurgie (Neurochirurgie oder Orthopädie)",
+        "Triage": "4 Kein Handlungsbedarf (–)",
+        "Hauptdiagnose-Kategorie": "Spinale degenerative Erkrankungen",
+        "Hauptdiagnose": "Ossifikation des hinteren Längsbandes (OPLL)",
+    }
+
+def test_user_selection_is_saved_automatically():
     at = uploaded_app()
     at.selectbox(key="Triage").select(at.selectbox(key="Triage").options[0]).run()
     assert not at.exception
@@ -31,3 +41,4 @@ def test_selection_is_saved_automatically():
         "Hauptdiagnose-Kategorie": "Spinale degenerative Erkrankungen",
         "Hauptdiagnose": "Ossifikation des hinteren Längsbandes (OPLL)",
     }
+
