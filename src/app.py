@@ -50,14 +50,14 @@ with st.container(horizontal=True):
         selection = {}
         for name, values in options.items():
             if isinstance(values, dict):
-                category = st.selectbox(name, list(values), index=None, key=name)
+                category = st.selectbox(name, list(values), key=name)
                 selection[name] = category
                 if category is not None and values[category] is not None:
                     selection["Hauptdiagnose"] = st.selectbox(
                         "Hauptdiagnose", values[category], index=None, key=f"{name}_{category}"
                     )
             else:
-                selection[name] = st.selectbox(name, values, index=None, key=name)
+                selection[name] = st.selectbox(name, values, key=name)
         with st.container(horizontal=True):
             index = st.session_state.index
             st.button("Previous", key="previous", width="stretch", disabled=index == 0,
