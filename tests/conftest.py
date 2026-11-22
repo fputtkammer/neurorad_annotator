@@ -1,9 +1,11 @@
+import pandas as pd
 import pytest
 
-from utils import RESULT
+from utils import CSV, SRC
 
 
 @pytest.fixture(autouse=True)
-def remove_result():
+def remove_results():
     yield
-    RESULT.unlink(missing_ok=True)
+    for record in pd.read_csv(CSV, sep=";", encoding="utf-8-sig").itertuples():
+        (SRC.parent / "results" / f"{record.id}_{record.patient}.json").unlink(missing_ok=True)

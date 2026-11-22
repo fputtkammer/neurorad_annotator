@@ -10,13 +10,14 @@ options = json.loads((Path(__file__).parent / "reader_study_options.json").read_
 diagnoses = options["Hauptdiagnose-Kategorie"]
 results = Path(__file__).parent.parent / "results"
 
-if "report" not in st.session_state:
-    uploaded = st.file_uploader("Reader study CSV", type="csv")
-    if uploaded is None:
-        st.stop()
-    record = pd.read_csv(uploaded, sep=";", encoding="utf-8-sig").iloc[0]
+
+def load_record(index):
+    record = st.session_state.records.iloc[index]
+    st.session_state.index = index
     st.session_state.report = record["report"]
     st.session_state.save_file = results / f"{record['id']}_{record['patient']}.json"
+    # Clear the diagnosis of every category so no value carries over from the previous record.
+    st.session_state.update({f"Hauptdiagnose-Kategorie_{category}": None for category in diagnoses})
     if st.session_state.save_file.exists():
         saved = json.loads(st.session_state.save_file.read_text(encoding="utf-8"))
         st.session_state.update({name: saved.get(name) for name in options})
@@ -32,6 +33,14 @@ if "report" not in st.session_state:
         ]:
             # Options may carry a suffix such as "4 Kein Handlungsbedarf (–)", so match by prefix.
             st.session_state[key] = next((choice for choice in choices if choice.startswith(value)), None)
+
+
+if "records" not in st.session_state:
+    uploaded = st.file_uploader("Reader study CSV", type="csv")
+    if uploaded is None:
+        st.stop()
+    st.session_state.records = pd.read_csv(uploaded, sep=";", encoding="utf-8-sig")
+    load_record(0)
     st.rerun()
 
 with st.container(horizontal=True):
@@ -49,6 +58,12 @@ with st.container(horizontal=True):
                     )
             else:
                 selection[name] = st.selectbox(name, values, index=None, key=name)
+        with st.container(horizontal=True):
+            index = st.session_state.index
+            st.button("Previous", key="previous", width="stretch", disabled=index == 0,
+                      on_click=load_record, args=(index - 1,))
+            st.button("Next", key="next", width="stretch", disabled=index == len(st.session_state.records) - 1,
+                      on_click=load_record, args=(index + 1,))
 
 # Every widget change reruns the script, so the selection is saved on each change.
 results.mkdir(exist_ok=True)
