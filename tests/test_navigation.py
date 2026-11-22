@@ -1,6 +1,6 @@
 import json
 
-from utils import RESULT, uploaded_app
+from utils import RESULT, SRC, uploaded_app
 
 
 def test_previous_disabled_on_first_record():
@@ -42,6 +42,22 @@ def test_previous_restores_saved_selection():
     assert at.selectbox[-1].value == diagnosis
     assert json.loads(RESULT.read_text(encoding="utf-8"))["Hauptdiagnose"] == diagnosis
 
+
+
+def test_next_restores_saved_selection():
+    at = uploaded_app()
+    at.button(key="next").click().run()
+    at.selectbox(key="Hauptdiagnose-Kategorie").select("Infektionen").run()
+    at.selectbox[-1].select(at.selectbox[-1].options[0]).run()
+    diagnosis = at.selectbox[-1].value
+    at.button(key="previous").click().run()
+    at.button(key="next").click().run()
+    assert not at.exception
+    assert at.text[0].value == "placeholder_text 1"
+    assert at.selectbox(key="Hauptdiagnose-Kategorie").value == "Infektionen"
+    assert at.selectbox[-1].value == diagnosis
+    saved = json.loads((SRC.parent / "results" / "S-KPSVZ2YK7R_P-B2SEE2CWGI.json").read_text(encoding="utf-8"))
+    assert saved["Hauptdiagnose"] == diagnosis
 
 def test_diagnosis_does_not_carry_over_to_next_record():
     at = uploaded_app()
