@@ -2,7 +2,9 @@ import json
 
 from streamlit.testing.v1 import AppTest
 
-from utils import APP, RESULT, uploaded_app
+from utils import APP, RESULT, SRC, uploaded_app
+
+OPTIONS = json.loads((SRC / "reader_study_options.json").read_text(encoding="utf-8"))
 
 def test_start_page_shows_only_uploader():
     at = AppTest.from_file(APP).run()
@@ -42,3 +44,21 @@ def test_user_selection_is_saved_automatically():
         "Hauptdiagnose": "Ossifikation des hinteren Längsbandes (OPLL)",
     }
 
+
+
+def test_existing_save_file_overrides_csv_on_startup():
+    saved = {
+        "Zuweisung": "Neurologie",
+        "Triage": "1 Kritisch (Sofort)",
+        "Hauptdiagnose-Kategorie": "Infektionen",
+        "Hauptdiagnose": OPTIONS["Hauptdiagnose-Kategorie"]["Infektionen"][0],
+    }
+    RESULT.parent.mkdir(exist_ok=True)
+    RESULT.write_text(json.dumps(saved), encoding="utf-8")
+    at = uploaded_app()
+    assert not at.exception
+    assert at.selectbox(key="Zuweisung").value == saved["Zuweisung"]
+    assert at.selectbox(key="Triage").value == saved["Triage"]
+    assert at.selectbox(key="Hauptdiagnose-Kategorie").value == saved["Hauptdiagnose-Kategorie"]
+    assert at.selectbox[-1].value == saved["Hauptdiagnose"]
+    assert json.loads(RESULT.read_text(encoding="utf-8")) == saved

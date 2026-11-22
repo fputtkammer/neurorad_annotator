@@ -8,24 +8,30 @@ st.set_page_config(layout="wide")
 
 options = json.loads((Path(__file__).parent / "reader_study_options.json").read_text(encoding="utf-8"))
 diagnoses = options["Hauptdiagnose-Kategorie"]
+results = Path(__file__).parent.parent / "results"
 
 if "report" not in st.session_state:
     uploaded = st.file_uploader("Reader study CSV", type="csv")
     if uploaded is None:
         st.stop()
     record = pd.read_csv(uploaded, sep=";", encoding="utf-8-sig").iloc[0]
-    prediction = json.loads(record["prediction"])
-    category = prediction["kategorie"]
-    for key, value, choices in [
-        ("Zuweisung", prediction["zuweisung"], options["Zuweisung"]),
-        ("Triage", prediction["triage"], options["Triage"]),
-        ("Hauptdiagnose-Kategorie", category, list(diagnoses)),
-        (f"Hauptdiagnose-Kategorie_{category}", prediction["hauptdiagnose"], diagnoses.get(category) or []),
-    ]:
-        # Options may carry a suffix such as "4 Kein Handlungsbedarf (–)", so match by prefix.
-        st.session_state[key] = next((choice for choice in choices if choice.startswith(value)), None)
     st.session_state.report = record["report"]
-    st.session_state.save_name = f"{record['id']}_{record['patient']}.json"
+    st.session_state.save_file = results / f"{record['id']}_{record['patient']}.json"
+    if st.session_state.save_file.exists():
+        saved = json.loads(st.session_state.save_file.read_text(encoding="utf-8"))
+        st.session_state.update({name: saved.get(name) for name in options})
+        st.session_state[f"Hauptdiagnose-Kategorie_{saved['Hauptdiagnose-Kategorie']}"] = saved.get("Hauptdiagnose")
+    else:
+        prediction = json.loads(record["prediction"])
+        category = prediction["kategorie"]
+        for key, value, choices in [
+            ("Zuweisung", prediction["zuweisung"], options["Zuweisung"]),
+            ("Triage", prediction["triage"], options["Triage"]),
+            ("Hauptdiagnose-Kategorie", category, list(diagnoses)),
+            (f"Hauptdiagnose-Kategorie_{category}", prediction["hauptdiagnose"], diagnoses.get(category) or []),
+        ]:
+            # Options may carry a suffix such as "4 Kein Handlungsbedarf (–)", so match by prefix.
+            st.session_state[key] = next((choice for choice in choices if choice.startswith(value)), None)
     st.rerun()
 
 with st.container(horizontal=True):
@@ -45,6 +51,5 @@ with st.container(horizontal=True):
                 selection[name] = st.selectbox(name, values, index=None, key=name)
 
 # Every widget change reruns the script, so the selection is saved on each change.
-results = Path(__file__).parent.parent / "results"
 results.mkdir(exist_ok=True)
-(results / st.session_state.save_name).write_text(json.dumps(selection, ensure_ascii=False, indent=2), encoding="utf-8")
+st.session_state.save_file.write_text(json.dumps(selection, ensure_ascii=False, indent=2), encoding="utf-8")
