@@ -6,12 +6,14 @@ from utils import APP, RESULT, SRC, uploaded_app
 
 OPTIONS = json.loads((SRC / "reader_study_options.json").read_text(encoding="utf-8"))
 
+
 def test_start_page_shows_only_uploader():
     at = AppTest.from_file(APP).run()
     assert not at.exception
     assert len(at.file_uploader) == 1
     assert len(at.selectbox) == 0
     assert len(at.text) == 0
+
 
 def test_upload_loads_first_record():
     at = uploaded_app()
@@ -23,6 +25,7 @@ def test_upload_loads_first_record():
     assert at.selectbox(key="Zuweisung").value == "Wirbelsäulenchirurgie (Neurochirurgie oder Orthopädie)"
     assert at.selectbox(key="Triage").value == "4 Kein Handlungsbedarf (–)"
 
+
 def test_initial_selection_is_saved_without_user_input():
     at = uploaded_app()
     assert not at.exception
@@ -32,6 +35,7 @@ def test_initial_selection_is_saved_without_user_input():
         "Hauptdiagnose-Kategorie": "Spinale degenerative Erkrankungen",
         "Hauptdiagnose": "Ossifikation des hinteren Längsbandes (OPLL)",
     }
+
 
 def test_user_selection_is_saved_automatically():
     at = uploaded_app()
@@ -43,7 +47,6 @@ def test_user_selection_is_saved_automatically():
         "Hauptdiagnose-Kategorie": "Spinale degenerative Erkrankungen",
         "Hauptdiagnose": "Ossifikation des hinteren Längsbandes (OPLL)",
     }
-
 
 
 def test_existing_save_file_overrides_csv_on_startup():
