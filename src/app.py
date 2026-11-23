@@ -9,6 +9,9 @@ st.set_page_config(layout="wide")
 options = json.loads((Path(__file__).parent / "reader_study_options.json").read_text(encoding="utf-8"))
 diagnoses = options["Hauptdiagnose-Kategorie"]
 results = Path(__file__).parent.parent / "results"
+# Longest option text that still fits in a select box of the 300 px wide column, e.g.
+# "Demyelinisierende und entzündliche Erkrankungen" (47 characters) is already cut off.
+max_length = 40
 
 
 def save():
@@ -74,12 +77,19 @@ with st.container(horizontal=True):
         for name, values in options.items():
             if isinstance(values, dict):
                 category = st.selectbox(name, list(values), key=name, on_change=save)
+                if category is not None and len(category) > max_length:
+                    st.text(f"Ausgewählt: {category}")
                 if category is not None and values[category] is not None:
-                    missing_diagnosis = st.selectbox(
+                    diagnosis = st.selectbox(
                         "Hauptdiagnose", values[category], index=None, key=f"{name}_{category}", on_change=save
-                    ) is None
+                    )
+                    missing_diagnosis = diagnosis is None
+                    if diagnosis is not None and len(diagnosis) > max_length:
+                        st.text(f"Ausgewählt: {diagnosis}")
             else:
-                st.selectbox(name, values, key=name, on_change=save)
+                value = st.selectbox(name, values, key=name, on_change=save)
+                if name != "Triage" and value is not None and len(value) > max_length:
+                    st.text(f"Ausgewählt: {value}")
         with st.container(horizontal=True):
             index = st.session_state.index
             st.button("Previous", key="previous", width="stretch", disabled=index == 0,
