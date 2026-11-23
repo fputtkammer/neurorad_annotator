@@ -73,9 +73,9 @@ def test_changing_any_select_box_saves_in_callback(monkeypatch):
     writes = []
     write_text = Path.write_text
 
-    def record_write(path, *args, **kwargs):
-        writes.append(path)
-        return write_text(path, *args, **kwargs)
+    def record_write(path, data, *args, **kwargs):
+        writes.append((path, data))
+        return write_text(path, data, *args, **kwargs)
 
     monkeypatch.setattr(Path, "write_text", record_write)
     expected = json.loads(RESULT.read_text(encoding="utf-8"))
@@ -89,6 +89,8 @@ def test_changing_any_select_box_saves_in_callback(monkeypatch):
         expected[name] = select_box.options[0]
         if name == "Hauptdiagnose-Kategorie":
             expected["Hauptdiagnose"] = None
-        # One write from the on_change callback, one from the end of the run.
-        assert writes == [RESULT, RESULT]
+        # One write from the on_change callback, one from the end of the run, both with the same content.
+        assert [path for path, _ in writes] == [RESULT, RESULT]
+        assert writes[0][1] == writes[1][1]
+        assert json.loads(writes[0][1]) == expected
         assert json.loads(RESULT.read_text(encoding="utf-8")) == expected
