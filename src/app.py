@@ -89,12 +89,13 @@ with st.container(horizontal=True):
                 value = st.selectbox(f"**{name}**", values, key=name, on_change=save)
                 if name != "Triage" and value is not None and len(value) > max_length:
                     st.markdown(f":small[Ausgewählt: {value}]")
-        with st.container(horizontal=True):
-            index = st.session_state.index
-            st.button("Previous", key="previous", width="stretch", disabled=index == 0,
-                      on_click=load_record, args=(index - 1,))
-            st.button("Next", key="next", width="stretch", disabled=index == len(records) - 1 or missing_diagnosis,
-                      on_click=load_record, args=(index + 1,))
+        # Columns share the width equally, so both buttons have the same size.
+        previous_column, next_column = st.columns(2)
+        index = st.session_state.index
+        previous_column.button("Previous", key="previous", width="stretch", disabled=index == 0,
+                               on_click=load_record, args=(index - 1,))
+        next_column.button("Next", key="next", width="stretch", disabled=index == len(records) - 1 or missing_diagnosis,
+                           on_click=load_record, args=(index + 1,))
 
 # Every widget change reruns the script, so the selection is also saved at the end of each run.
 save()
