@@ -49,7 +49,12 @@ if "records" not in st.session_state:
     if uploaded is None:
         st.stop()
     st.session_state.records = pd.read_csv(uploaded, sep=";", encoding="utf-8-sig")
-    load_record(0)
+    # Continue at the last record with a save file, or at the first record if none is saved yet.
+    load_record(max(
+        (index for index, record in enumerate(st.session_state.records.itertuples())
+         if (results / f"{record.id}_{record.patient}.json").exists()),
+        default=0,
+    ))
     st.rerun()
 
 with st.container(horizontal=True):

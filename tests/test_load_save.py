@@ -1,9 +1,10 @@
 import json
 from pathlib import Path
 
+import pandas as pd
 from streamlit.testing.v1 import AppTest
 
-from utils import APP, RESULT, SRC, uploaded_app
+from utils import APP, CSV, RESULT, SRC, uploaded_app
 
 OPTIONS = json.loads((SRC / "reader_study_options.json").read_text(encoding="utf-8"))
 
@@ -94,3 +95,25 @@ def test_changing_any_select_box_saves_in_callback(monkeypatch):
         assert writes[0][1] == writes[1][1]
         assert json.loads(writes[0][1]) == expected
         assert json.loads(RESULT.read_text(encoding="utf-8")) == expected
+
+
+def test_upload_loads_last_saved_record():
+    records = pd.read_csv(CSV, sep=";", encoding="utf-8-sig")
+    saved = {
+        "Zuweisung": "Neurologie",
+        "Triage": "1 Kritisch (Sofort)",
+        "Hauptdiagnose-Kategorie": "Infektionen",
+        "Hauptdiagnose": OPTIONS["Hauptdiagnose-Kategorie"]["Infektionen"][0],
+    }
+    RESULT.parent.mkdir(exist_ok=True)
+    for index in [0, 3]:
+        record = records.iloc[index]
+        (RESULT.parent / f"{record['id']}_{record['patient']}.json").write_text(json.dumps(saved), encoding="utf-8")
+    at = uploaded_app()
+    assert not at.exception
+    assert at.text[0].value == records.iloc[3]["report"]
+    assert at.text[1].value == "Anzeige von Bericht 4 / 10"
+    assert at.selectbox(key="Zuweisung").value == saved["Zuweisung"]
+    assert at.selectbox(key="Triage").value == saved["Triage"]
+    assert at.selectbox(key="Hauptdiagnose-Kategorie").value == saved["Hauptdiagnose-Kategorie"]
+    assert at.selectbox[-1].value == saved["Hauptdiagnose"]
