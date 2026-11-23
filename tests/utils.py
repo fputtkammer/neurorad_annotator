@@ -4,7 +4,7 @@ from streamlit.testing.v1 import AppTest
 
 SRC = Path(__file__).parent.parent / "src"
 APP = str(SRC / "app.py")
-CSV = Path(__file__).parent / "data" / "reader_study_trial_samples.csv"
+CSV = Path(__file__).parent / "data" / "reader_study_test_samples.csv"
 RESULT = SRC.parent / "results" / "S-7MCEBKGMDR_P-NC3KXCQ2U3.json"
 
 def uploaded_app():
