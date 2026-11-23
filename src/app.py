@@ -9,8 +9,7 @@ st.set_page_config(layout="wide")
 options = json.loads((Path(__file__).parent / "reader_study_options.json").read_text(encoding="utf-8"))
 diagnoses = options["Hauptdiagnose-Kategorie"]
 results = Path(__file__).parent.parent / "results"
-# Longest option text that still fits in a select box of the 300 px wide column, e.g.
-# "Demyelinisierende und entzündliche Erkrankungen" (47 characters) is already cut off.
+# Options longer than this are cut off in a select box of the 300 px wide column.
 max_length = 40
 
 

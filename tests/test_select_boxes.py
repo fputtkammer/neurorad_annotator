@@ -49,9 +49,10 @@ def test_switching_category_updates_second_select_box():
 def test_only_selected_options_too_long_for_select_box_are_shown_as_text():
     at = uploaded_app()
     assert not at.exception
-    # The selected category and diagnosis fit into their select boxes, Triage is never shown.
+    # The selected category fits into its select box, Triage is never shown.
     assert [text.value for text in at.text[2:]] == [
         "Ausgewählt: Wirbelsäulenchirurgie (Neurochirurgie oder Orthopädie)",
+        "Ausgewählt: Ossifikation des hinteren Längsbandes (OPLL)",
     ]
     at.selectbox(key="Hauptdiagnose-Kategorie").select("Demyelinisierende und entzündliche Erkrankungen").run()
     at.selectbox[-1].select("Neuromyelitis-optica-Spektrum-Erkrankung (NMOSD)").run()
