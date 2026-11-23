@@ -66,3 +66,17 @@ def test_diagnosis_does_not_carry_over_to_next_record():
     at.button(key="next").click().run()
     at.selectbox(key="Hauptdiagnose-Kategorie").select("Infektionen").run()
     assert at.selectbox[-1].value is None
+
+
+def test_status_shows_saved_count_and_current_record():
+    at = uploaded_app()
+    assert at.get("progress")[0].proto.text == "1 / 10 gespeichert"
+    assert at.text[1].value == "Anzeige von Bericht 1 / 10"
+    at.button(key="next").click().run()
+    at.button(key="next").click().run()
+    assert not at.exception
+    assert at.get("progress")[0].proto.text == "3 / 10 gespeichert"
+    assert at.text[1].value == "Anzeige von Bericht 3 / 10"
+    at.button(key="previous").click().run()
+    assert at.get("progress")[0].proto.text == "3 / 10 gespeichert"
+    assert at.text[1].value == "Anzeige von Bericht 2 / 10"

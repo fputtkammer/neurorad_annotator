@@ -56,6 +56,15 @@ with st.container(horizontal=True):
     with st.container(height=600):
         st.text(st.session_state.report)
     with st.container(width=300):
+        records = st.session_state.records
+        # The current record is saved at the end of this run, so it already counts as saved.
+        saved = sum(
+            (results / f"{record.id}_{record.patient}.json").exists()
+            or results / f"{record.id}_{record.patient}.json" == st.session_state.save_file
+            for record in records.itertuples()
+        )
+        st.progress(saved / len(records), text=f"{saved} / {len(records)} gespeichert")
+        st.text(f"Anzeige von Bericht {st.session_state.index + 1} / {len(records)}")
         for name, values in options.items():
             if isinstance(values, dict):
                 category = st.selectbox(name, list(values), key=name, on_change=save)
