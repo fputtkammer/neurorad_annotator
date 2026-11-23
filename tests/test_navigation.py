@@ -80,3 +80,16 @@ def test_status_shows_saved_count_and_current_record():
     at.button(key="previous").click().run()
     assert at.get("progress")[0].proto.text == "3 / 10 gespeichert"
     assert at.text[1].value == "Anzeige von Bericht 2 / 10"
+
+
+def test_next_disabled_without_main_diagnosis():
+    at = uploaded_app()
+    at.selectbox(key="Hauptdiagnose-Kategorie").select("Infektionen").run()
+    assert at.selectbox[-1].value is None
+    assert at.button(key="next").disabled
+    at.selectbox[-1].select(at.selectbox[-1].options[0]).run()
+    assert not at.exception
+    assert not at.button(key="next").disabled
+    at.selectbox(key="Hauptdiagnose-Kategorie").select("nicht beurteilbar").run()
+    assert not at.exception
+    assert not at.button(key="next").disabled

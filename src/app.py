@@ -70,19 +70,21 @@ with st.container(horizontal=True):
         )
         st.progress(saved / len(records), text=f"{saved} / {len(records)} gespeichert")
         st.text(f"Anzeige von Bericht {st.session_state.index + 1} / {len(records)}")
+        missing_diagnosis = False
         for name, values in options.items():
             if isinstance(values, dict):
                 category = st.selectbox(name, list(values), key=name, on_change=save)
                 if category is not None and values[category] is not None:
-                    st.selectbox("Hauptdiagnose", values[category], index=None, key=f"{name}_{category}",
-                                 on_change=save)
+                    missing_diagnosis = st.selectbox(
+                        "Hauptdiagnose", values[category], index=None, key=f"{name}_{category}", on_change=save
+                    ) is None
             else:
                 st.selectbox(name, values, key=name, on_change=save)
         with st.container(horizontal=True):
             index = st.session_state.index
             st.button("Previous", key="previous", width="stretch", disabled=index == 0,
                       on_click=load_record, args=(index - 1,))
-            st.button("Next", key="next", width="stretch", disabled=index == len(st.session_state.records) - 1,
+            st.button("Next", key="next", width="stretch", disabled=index == len(records) - 1 or missing_diagnosis,
                       on_click=load_record, args=(index + 1,))
 
 # Every widget change reruns the script, so the selection is also saved at the end of each run.
