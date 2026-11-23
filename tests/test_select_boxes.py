@@ -13,7 +13,7 @@ def test_app_runs_without_exception():
 
 def test_one_select_box_per_top_level_key():
     at = uploaded_app()
-    assert [box.label for box in at.selectbox] == [*OPTIONS, "Hauptdiagnose"]
+    assert [box.label for box in at.selectbox] == [*(f"**{name}**" for name in OPTIONS), "**Hauptdiagnose**"]
     assert at.selectbox(key="Zuweisung").options == OPTIONS["Zuweisung"]
     assert at.selectbox(key="Triage").options == OPTIONS["Triage"]
     assert at.selectbox(key="Hauptdiagnose-Kategorie").options == list(DIAGNOSES)
@@ -24,7 +24,7 @@ def test_category_with_list_shows_second_select_box(category):
     at = uploaded_app()
     at.selectbox(key="Hauptdiagnose-Kategorie").select(category).run()
     assert len(at.selectbox) == len(OPTIONS) + 1
-    assert at.selectbox[-1].label == "Hauptdiagnose"
+    assert at.selectbox[-1].label == "**Hauptdiagnose**"
     assert at.selectbox[-1].options == DIAGNOSES[category]
 
 
@@ -50,15 +50,15 @@ def test_only_selected_options_too_long_for_select_box_are_shown_as_text():
     at = uploaded_app()
     assert not at.exception
     # The selected category fits into its select box, Triage is never shown.
-    assert [text.value for text in at.text[2:]] == [
-        "Ausgewählt: Wirbelsäulenchirurgie (Neurochirurgie oder Orthopädie)",
-        "Ausgewählt: Ossifikation des hinteren Längsbandes (OPLL)",
+    assert [text.value for text in at.markdown] == [
+        ":small[Ausgewählt: Wirbelsäulenchirurgie (Neurochirurgie oder Orthopädie)]",
+        ":small[Ausgewählt: Ossifikation des hinteren Längsbandes (OPLL)]",
     ]
     at.selectbox(key="Hauptdiagnose-Kategorie").select("Demyelinisierende und entzündliche Erkrankungen").run()
     at.selectbox[-1].select("Neuromyelitis-optica-Spektrum-Erkrankung (NMOSD)").run()
     at.selectbox(key="Zuweisung").select("Neurologie").run()
     assert not at.exception
-    assert [text.value for text in at.text[2:]] == [
-        "Ausgewählt: Demyelinisierende und entzündliche Erkrankungen",
-        "Ausgewählt: Neuromyelitis-optica-Spektrum-Erkrankung (NMOSD)",
+    assert [text.value for text in at.markdown] == [
+        ":small[Ausgewählt: Demyelinisierende und entzündliche Erkrankungen]",
+        ":small[Ausgewählt: Neuromyelitis-optica-Spektrum-Erkrankung (NMOSD)]",
     ]

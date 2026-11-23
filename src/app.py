@@ -75,20 +75,20 @@ with st.container(horizontal=True):
         missing_diagnosis = False
         for name, values in options.items():
             if isinstance(values, dict):
-                category = st.selectbox(name, list(values), key=name, on_change=save)
+                category = st.selectbox(f"**{name}**", list(values), key=name, on_change=save)
                 if category is not None and len(category) > max_length:
-                    st.text(f"Ausgewählt: {category}")
+                    st.markdown(f":small[Ausgewählt: {category}]")
                 if category is not None and values[category] is not None:
                     diagnosis = st.selectbox(
-                        "Hauptdiagnose", values[category], index=None, key=f"{name}_{category}", on_change=save
+                        "**Hauptdiagnose**", values[category], index=None, key=f"{name}_{category}", on_change=save
                     )
                     missing_diagnosis = diagnosis is None
                     if diagnosis is not None and len(diagnosis) > max_length:
-                        st.text(f"Ausgewählt: {diagnosis}")
+                        st.markdown(f":small[Ausgewählt: {diagnosis}]")
             else:
-                value = st.selectbox(name, values, key=name, on_change=save)
+                value = st.selectbox(f"**{name}**", values, key=name, on_change=save)
                 if name != "Triage" and value is not None and len(value) > max_length:
-                    st.text(f"Ausgewählt: {value}")
+                    st.markdown(f":small[Ausgewählt: {value}]")
         with st.container(horizontal=True):
             index = st.session_state.index
             st.button("Previous", key="previous", width="stretch", disabled=index == 0,
