@@ -11,6 +11,15 @@ diagnoses = options["Hauptdiagnose-Kategorie"]
 results = Path(__file__).parent.parent / "results"
 
 
+def save():
+    selection = {name: st.session_state.get(name) for name in options}
+    category = selection["Hauptdiagnose-Kategorie"]
+    if category is not None and diagnoses[category] is not None:
+        selection["Hauptdiagnose"] = st.session_state.get(f"Hauptdiagnose-Kategorie_{category}")
+    results.mkdir(exist_ok=True)
+    st.session_state.save_file.write_text(json.dumps(selection, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def load_record(index):
     record = st.session_state.records.iloc[index]
     st.session_state.index = index
@@ -47,17 +56,14 @@ with st.container(horizontal=True):
     with st.container(height=600):
         st.text(st.session_state.report)
     with st.container(width=300):
-        selection = {}
         for name, values in options.items():
             if isinstance(values, dict):
-                category = st.selectbox(name, list(values), key=name)
-                selection[name] = category
+                category = st.selectbox(name, list(values), key=name, on_change=save)
                 if category is not None and values[category] is not None:
-                    selection["Hauptdiagnose"] = st.selectbox(
-                        "Hauptdiagnose", values[category], index=None, key=f"{name}_{category}"
-                    )
+                    st.selectbox("Hauptdiagnose", values[category], index=None, key=f"{name}_{category}",
+                                 on_change=save)
             else:
-                selection[name] = st.selectbox(name, values, key=name)
+                st.selectbox(name, values, key=name, on_change=save)
         with st.container(horizontal=True):
             index = st.session_state.index
             st.button("Previous", key="previous", width="stretch", disabled=index == 0,
@@ -65,6 +71,5 @@ with st.container(horizontal=True):
             st.button("Next", key="next", width="stretch", disabled=index == len(st.session_state.records) - 1,
                       on_click=load_record, args=(index + 1,))
 
-# Every widget change reruns the script, so the selection is saved on each change.
-results.mkdir(exist_ok=True)
-st.session_state.save_file.write_text(json.dumps(selection, ensure_ascii=False, indent=2), encoding="utf-8")
+# Every widget change reruns the script, so the selection is also saved at the end of each run.
+save()

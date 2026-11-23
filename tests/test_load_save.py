@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
@@ -65,3 +66,29 @@ def test_existing_save_file_overrides_csv_on_startup():
     assert at.selectbox(key="Hauptdiagnose-Kategorie").value == saved["Hauptdiagnose-Kategorie"]
     assert at.selectbox[-1].value == saved["Hauptdiagnose"]
     assert json.loads(RESULT.read_text(encoding="utf-8")) == saved
+
+
+def test_changing_any_select_box_saves_in_callback(monkeypatch):
+    at = uploaded_app()
+    writes = []
+    write_text = Path.write_text
+
+    def record_write(path, *args, **kwargs):
+        writes.append(path)
+        return write_text(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", record_write)
+    expected = json.loads(RESULT.read_text(encoding="utf-8"))
+    # Changing the category shows the diagnosis select box of the new category, so it is changed last.
+    for name in ["Zuweisung", "Triage", "Hauptdiagnose-Kategorie", "Hauptdiagnose"]:
+        select_box = at.selectbox[-1] if name == "Hauptdiagnose" else at.selectbox(key=name)
+        assert select_box.value != select_box.options[0]
+        writes.clear()
+        select_box.select(select_box.options[0]).run()
+        assert not at.exception
+        expected[name] = select_box.options[0]
+        if name == "Hauptdiagnose-Kategorie":
+            expected["Hauptdiagnose"] = None
+        # One write from the on_change callback, one from the end of the run.
+        assert writes == [RESULT, RESULT]
+        assert json.loads(RESULT.read_text(encoding="utf-8")) == expected
