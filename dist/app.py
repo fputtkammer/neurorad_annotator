@@ -10,7 +10,7 @@ options = json.loads((Path(__file__).parent / "reader_study_options.json").read_
 diagnoses = options["Hauptdiagnose-Kategorie"]
 results = Path(__file__).parent / "results"
 # Options longer than this are cut off in a select box of the 300 px wide column.
-max_length = 40
+max_length = 25
 
 
 def save():
@@ -62,7 +62,7 @@ if "records" not in st.session_state:
 with st.container(horizontal=True):
     with st.container(height=600):
         st.text(st.session_state.report)
-    with st.container(width=300):
+    with st.container(width=200):
         records = st.session_state.records
         # The current record is saved at the end of this run, so it already counts as saved.
         saved = sum(
